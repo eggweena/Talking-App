@@ -28,6 +28,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .row{display:flex;gap:8px;flex-wrap:wrap}
 input[type=text],select{font:inherit;background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:12px;padding:12px;min-width:0;max-width:100%}
 input[type=text]{flex:1 1 200px}
+.sex{margin-top:12px}.sex button{flex:1;padding:14px;font-weight:700}.sex [aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;padding:12px 24px}
 details{color:var(--mute)}details label{display:block;margin-top:12px}details select,details input[type=range]{width:100%}
 </style>
@@ -42,6 +43,7 @@ details{color:var(--mute)}details label{display:block;margin-top:12px}details se
 <h2>Type something else</h2>
 <form class="row" id="form"><input type="text" id="own" placeholder="Type here" aria-label="Type something to say"><button class="go" type="submit">Say it</button></form>
 <details><summary>Voice settings</summary>
+<div class="row sex" role="group" aria-label="Male or female voice"><button type="button" data-g="male" aria-pressed="false">👨 Male</button><button type="button" data-g="female" aria-pressed="false">👩 Female</button></div>
 <label for="voice">Voice</label><select id="voice"></select>
 <label for="rate">Speed (left is slower)</label><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="0.9">
 </details>
@@ -65,7 +67,8 @@ const P=[
 ["Help","🆘",[["🗣️","I find it hard to speak. Please give me a moment"],["🆘","I need help, please"],["🧭","I am lost"],["📞","Can you phone someone for me?"],["✋","Please stop. I don't like that"],["🤫","It is too busy. I need somewhere quiet"]]]];
 const Q=[["👍","Yes"],["👎","No"],["🙏","Please"],["😊","Thank you"],["🔁","Can you say that again?"],["⏳","I need more time"]];
 const $=id=>document.getElementById(id),synth=window.speechSynthesis;
-let last="";
+let last="",gender="";
+const G={male:/\b(male|daniel|arthur|oliver|george|ryan|thomas)\b/i,female:/\b(female|kate|serena|martha|stephanie|samantha|hazel|susan|libby|sonia)\b/i};
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function speak(t){
@@ -75,6 +78,7 @@ function speak(t){
   const u=new SpeechSynthesisUtterance(t),v=synth.getVoices().find(v=>v.name===$("voice").value);
   if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB";
   u.rate=+$("rate").value;
+  if(gender&&!(v&&G[gender].test(v.name)))u.pitch=gender==="male"?0.7:1.25;
   u.onstart=()=>$("hint").textContent="Tap here to say it again";
   u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")$("hint").textContent="Sound did not work. Show these words instead."};
   synth.speak(u);
@@ -105,7 +109,15 @@ function voices(){
 }
 voices();if(synth)synth.onvoiceschanged=voices;
 if(load("rate"))$("rate").value=load("rate");
-$("voice").onchange=()=>save("voice",$("voice").value);
+function setGender(g){gender=g;save("gender",g);document.querySelectorAll("[data-g]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===g))}
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{
+  setGender(b.dataset.g);
+  const m=[...$("voice").options].find(o=>G[gender].test(o.value));
+  if(m){$("voice").value=m.value;save("voice",m.value)}
+  speak("Hello, this is my voice");
+});
+setGender(G[load("gender")]?load("gender"):"");
+$("voice").onchange=()=>{save("voice",$("voice").value);setGender("")};
 $("rate").onchange=()=>save("rate",$("rate").value);
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>

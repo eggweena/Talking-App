@@ -10,7 +10,7 @@
 :root[data-theme="dark"]{--bg:#0d161d;--card:#182630;--fg:#eef5f9;--mute:#a9bdca;--line:#35505f;--accent:#8cc4ff;--on:#08233d;--say:#ffd84d;--sayfg:#1c1a05;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:18px}
 main{max-width:760px;margin:0 auto;padding-block:12px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
-h1{font-size:1.4rem;margin:0}h2{font-size:1.15rem;margin:0}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.15rem;margin:0}.grid h3{grid-column:1/-1;font-size:1rem;margin:8px 0 0}
 button{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:14px;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px}
@@ -48,9 +48,18 @@ details{color:var(--mute)}details label{display:block;margin-top:12px}details se
 </main>
 <script>
 const P=[
-["Coffee shop","☕",[["👋","Hello"],["☕","Can I have a coffee, please?"],["🍫","Can I have a hot chocolate, please?"],["🫖","Can I have a tea, please?"],["🥤","Can I have a cold drink, please?"],["🍰","Can I have a piece of cake, please?"],["📏","A small one, please"],["🥛","With milk, please"],["🪑","I will drink it here"],["🛍️","To take away, please"],["💷","How much is it?"],["💳","Can I pay by card?"],["🚻","Where is the toilet, please?"]]],
+["Coffee shop","☕",[
+{h:"1. Hello"},["👋","Hello"],["🙋","Can I order?","Can I order, please?"],
+{h:"2. Drink"},["☕","Skinny decaf latte","Can I have a skinny decaf latte, please?"],["🌰","Toffee nut latte","Can I have a toffee nut latte, please?"],["✏️","I would like…","",1],["☕","Coffee","Can I have a coffee, please?"],["🫖","Tea","Can I have a tea, please?"],["🍫","Hot chocolate","Can I have a hot chocolate, please?"],["🥤","Cold drink","Can I have a cold drink, please?"],
+{h:"3. Size"},["🔹","Small","Small, please"],["🔷","Medium","Medium, please"],["🟦","Large","Large, please"],
+{h:"4. Where"},["🪑","Drink here","I will drink it here"],["🛍️","Take away","To take away, please"],
+{h:"5. Pay"},["💷","How much?","How much is it?"],["💳","Pay by card","Can I pay by card?"],["🧾","Receipt","Can I have a receipt, please?"],
+{h:"Problems"},["⚠️","Wrong order","Sorry, that's not what I ordered"],["🚻","Toilet","Where is the toilet, please?"],["✋","No thank you"]]],
 ["Shop","🛒",[["🔎","Can you help me find something?"],["💷","How much is this?"],["💳","Can I pay by card?"],["💵","Can I pay with cash?"],["🛍️","Can I have a bag, please?"],["🧾","Can I have a receipt, please?"]]],
-["Bus","🚌",[["🚌","Does this bus go to town?"],["🎫","Can I have a ticket, please?"],["💷","How much is the fare?"],["📍","Can you tell me when to get off?"],["🪑","Can I sit here, please?"],["🛑","This is my stop"]]],
+["Travel","🚆",[
+{h:"Tickets"},["🎫","Single ticket","Can I have a single ticket, please?"],["🔁","Return ticket","Can I have a return ticket, please?"],["💷","How much?","How much is the fare?"],["💳","Pay by card","Can I pay by card?"],["✏️","I would like…","",1],
+{h:"Train"},["🚆","Right train?","Is this the right train for where I am going? Here is my ticket"],["🔢","Which platform?","Which platform do I need, please?"],["🕒","What time?","What time is the next train, please?"],["🔀","Change trains?","Do I need to change trains?"],["📍","My stop","Can you tell me when we get to my stop, please?"],["🪑","Sit here?","Can I sit here, please?"],["⚠️","Missed train","I have missed my train. Can you help me, please?"],["🚻","Toilet","Where is the toilet, please?"],
+{h:"Bus"},["🚌","Going to town?","Does this bus go to town?"],["🔔","Tell me when","Can you tell me when to get off, please?"],["🛑","My stop","This is my stop"]]],
 ["Doctor","🩺",[["📅","I have an appointment"],["🤒","I feel unwell"],["🤕","I have a pain. I will point to it"],["❓","I don't understand. Can you explain it simply?"],["📝","Can you write that down for me?"],["⏳","How long do I need to wait?"]]],
 ["Friends","😊",[["👋","Hi, how are you?"],["😀","I'm good, thank you"],["😔","I'm not feeling great"],["🎮","What do you want to do?"],["🏠","I want to go home now"],["👋","See you soon"]]],
 ["Help","🆘",[["🗣️","I find it hard to speak. Please give me a moment"],["🆘","I need help, please"],["🧭","I am lost"],["📞","Can you phone someone for me?"],["✋","Please stop. I don't like that"],["🤫","It is too busy. I need somewhere quiet"]]]];
@@ -70,8 +79,16 @@ function speak(t){
   u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")$("hint").textContent="Sound did not work. Show these words instead."};
   synth.speak(u);
 }
-function tiles(el,list){el.replaceChildren(...list.map(([i,t])=>{const b=document.createElement("button"),s=document.createElement("span");s.textContent=i;s.setAttribute("aria-hidden","true");b.append(s,t);b.onclick=()=>{document.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");speak(t)};return b}))}
+let like=false;
+function setLike(v){like=v;$("own").placeholder=v?"I would like…":"Type here"}
+function tiles(el,list){el.replaceChildren(...list.map(x=>{
+if(x.h){const h=document.createElement("h3");h.textContent=x.h;return h}
+const [i,label,phrase,ask]=x,b=document.createElement("button"),s=document.createElement("span");s.textContent=i;s.setAttribute("aria-hidden","true");b.append(s,label);
+b.onclick=()=>{document.querySelectorAll(".on").forEach(y=>y.classList.remove("on"));b.classList.add("on");setLike(!!ask);
+if(ask){last="";$("text").textContent="I would like…";$("hint").textContent="Type what you want, then tap Say it";$("form").scrollIntoView({block:"center"});$("own").value="";$("own").focus({preventScroll:true})}
+else speak(phrase||label)};return b}))}
 function show(n){
+  setLike(false);
   [...$("places").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===n));
   $("where").textContent=P[n][0];tiles($("phrases"),P[n][2]);save("place",n);
 }
@@ -79,7 +96,7 @@ P.forEach(([name,icon],n)=>{const b=document.createElement("button"),s=document.
 tiles($("quick"),Q);
 show(P[+load("place")]?+load("place"):0);
 $("say").onclick=()=>{if(last)speak(last)};
-$("form").onsubmit=e=>{e.preventDefault();const t=$("own").value.trim();if(t)speak(t)};
+$("form").onsubmit=e=>{e.preventDefault();const t=$("own").value.trim();if(!t)return;if(like){speak("I would like "+t.replace(/^i would like\s+/i,"").replace(/[,\s]*(please)?[.!?\s]*$/i,"")+", please");setLike(false);$("own").value="";$("own").blur();$("say").scrollIntoView({block:"nearest"})}else speak(t)};
 function voices(){
   if(!synth)return;
   const l=synth.getVoices().filter(v=>v.lang.startsWith("en")).sort((a,b)=>b.lang.startsWith("en-GB")-a.lang.startsWith("en-GB"));
